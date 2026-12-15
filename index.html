@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'none'">
+<title>Packlight · IFS comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f6;color:#161616;font:15px/1.5 'Pretendard Variable',system-ui,sans-serif}main{width:min(1112px,94%);margin:auto;padding:20px 0 52px}
+nav,header,.line,summary,footer,section{display:flex;gap:12px;align-items:center;justify-content:space-between}nav{padding:0 0 18px;border-bottom:1px solid #ddd}nav b{font-size:19px;letter-spacing:-.6px}nav b:before{display:inline-block;content:"";width:21px;height:16px;background:repeating-linear-gradient(0deg,#161616 0 4px,transparent 4px 6px);transform:skew(-22deg);margin-right:10px}header{margin:25px 0 20px}
+h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1.3px}h2{font-size:19px;letter-spacing:-.45px}
+small,footer,p,summary{color:#606060;font-size:13px}button,input,.choose{background:white;color:inherit;border:1px solid #d9d9d9;border-radius:30px;padding:0 15px;height:36px;font-family:inherit;font-size:13px;font-weight:600}button,.choose,summary{cursor:pointer}button:hover,.choose:hover{background:#eee}
+input[type=number]{width:125px;font-variant-numeric:tabular-nums;margin-left:7px}
+details,article{background:#fff;border:1px solid #ddd;border-radius:16px;padding:14px 20px;margin-bottom:14px}summary{font-weight:600}summary:after{content:'Open +'}details[open] summary:after{content:'Close −'}summary::-webkit-details-marker{display:none}section>*{flex:1;min-width:0}textarea{display:block;width:100%;height:180px;font:13px/1.4 monospace;white-space:pre;resize:vertical;margin-top:6px;border-radius:9px;border:1px solid #ddd;padding:12px}details section{margin:16px 0}#run{background:#161616;color:white}.choose{display:inline-flex;align-items:center}.choose:focus-within{outline:2px solid}input[type=file]{width:1px;opacity:0}#notice{color:#842500;margin-bottom:9px}
+#totals{display:grid;grid-template-columns:1.02fr 2fr;gap:16px}#hero{background:#1c1c1c;color:#fff;padding:24px;display:flex;flex-direction:column;justify-content:center;border:0}#hero p{color:#ddd}#hero strong{font-size:35px;letter-spacing:-1.4px;line-height:1.4}#hero span{margin-top:12px}
+#bars{padding:18px 22px}.bar{height:18px;background:#eee;border-radius:5px;overflow:hidden;display:flex;margin:6px 0 14px}.bar i{background:#292929}.bar i.gap{background:repeating-linear-gradient(115deg,#cecece 0 2px,#fff 2px 4px)}.bar i.over{background:#888}#hint{font-size:14px}#hint b{font-weight:650}.tab{overflow:auto}table{border-collapse:collapse;min-width:596px;width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:9px 4px;border-top:1px solid #eee}th{font-size:12px;font-weight:500;color:#666}td:first-child,th:first-child{text-align:left;max-width:300px;overflow-wrap:anywhere}td:last-child{font-weight:700}article>.line{margin-bottom:14px}td:first-child{font:13px monospace}footer{align-items:flex-start}#search{max-width:164px}#pages{margin-top:12px}
+@media(max-width:760px){#totals{grid-template-columns:1fr;gap:0}header,section,footer{display:block}header>div+div{margin-top:12px}.line{flex-wrap:wrap}.line div{display:flex;flex-wrap:wrap;gap:6px}nav small{font-size:11px}h1{font-size:26px}details,article{padding:14px}.line>small{max-width:90%}textarea{margin-bottom:10px}}
+</style>
+<main>
+<nav><b>Packlight</b><small>QNX 8.0 &nbsp;/&nbsp; IFS layout &nbsp; · &nbsp; Local only</small></nav>
+<header><div><h1>Where did the bytes go?</h1><p id="mode">Synthetic sample · Two builds of a dashboard</p></div>
+<div><label>Limit in bytes <input id="limit" type="number" min="1" step="1" value="131072"></label></div></header>
+<details id="panel"><summary>Compare two dumpifs reports</summary><section>
+<div><div class="line"><label for="left">Baseline</label><label class="choose">Load text<input id="first" type="file" accept=".txt,.log"></label></div><textarea spellcheck="false" id="left"></textarea></div>
+<div><div class="line"><label for="right">Candidate</label><label class="choose">Load text<input id="second" type="file" accept=".txt,.log"></label></div><textarea spellcheck="false" id="right"></textarea></div>
+</section><div class="line"><small>Paste the default output of dumpifs image.ifs on each side.</small><div><button id="reset">Restore sample</button> <button id="run">Compare</button></div></div></details>
+<p id="notice" role="alert"></p>
+<div id="result">
+<div id="totals" aria-live="polite">
+<article id="hero"><p id="label"></p><strong id="amount"></strong><span id="equation"></span></article>
+<article id="bars"><div id="tracks"></div><div id="hint"></div></article>
+</div>
+<article><div class="line"><h2 id="count">Changes</h2><div><label><input style="height:auto" type="checkbox" id="all"> Show unchanged</label> <input id="search" aria-label="Filter paths" placeholder="Filter paths" type="search"> <button id="save">Save JSON</button></div></div>
+<div class="tab"><table><thead><tr><th>Item</th><th>Change</th><th>New offset</th><th>Before (B)</th><th>After (B)</th><th>Delta (B)</th></tr></thead><tbody></tbody></table></div>
+<div id="pages" hidden><button id="prev">Previous</button> <button id="next">Next</button></div>
+</article></div>
+<footer>Solid segments show occupied ranges. Striped segments show unlisted ranges.<br>Offsets are hexadecimal. The limit applies to the highest listed end offset, in bytes. Compressed file size can differ.</footer>
+</main><script src="report.js"></script><script src="app.js"></script></html>
